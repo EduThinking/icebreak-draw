@@ -5,3 +5,6 @@ dist-preview/
 *.log
 .env
 .env.*
+firebase-debug.log
+database-debug.log
+.firebase/

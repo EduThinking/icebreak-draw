@@ -1,25 +1,36 @@
 /*
- * 데이터 저장소 (임시 버전)
+ * 데이터 저장소
  * ------------------------------------------------------------
- * 지금은 Firebase 없이 두 가지 방법으로 그림을 주고받습니다.
- *  1) 보통 실행: 같은 브라우저의 탭끼리 localStorage + BroadcastChannel
- *  2) 미리보기(preview.html): 두 화면이 한 페이지 안에 들어 있으므로
- *     바깥 페이지가 데이터를 들고 있고, postMessage로 주고받습니다.
- * 나중에 Firebase로 바꿀 때는 이 파일의 함수 내용만 바꾸면 되고,
- * draw.js / screen.js 는 그대로 둘 수 있게 함수 모양을 맞춰 두었습니다.
+ * 화면 코드(draw.js, screen.js)는 아래 다섯 함수만 사용합니다.
+ *   subscribe(fn), setTopic(topic), addDrawing({nickname, image}), setHidden(id, hidden), clearAll()
+ *
+ * 실제로 데이터를 주고받는 방법은 상황에 따라 자동으로 고릅니다.
+ *   'firebase' : src/firebase-config.js 에 설정값이 있으면 Firebase Realtime Database 사용
+ *                → 휴대폰과 강의실 화면이 인터넷으로 실시간 연결됩니다.
+ *   'preview'  : preview.html 안에 들어 있을 때. 바깥 페이지와 postMessage로 주고받음
+ *   'local'    : 설정값이 없을 때. 같은 브라우저의 탭끼리 localStorage + BroadcastChannel
  */
 import { CONFIG } from './config.js';
+import { firebaseConfig } from './firebase-config.js';
 import { local } from './safe-storage.js';
 
-const KEY = 'icebreak-state-v1';
-const listeners = new Set();
 const inPreview = window.parent !== window && new URLSearchParams(location.search).has('preview');
+
+/** 지금 쓰는 방법: 'firebase' | 'preview' | 'local' */
+export const storeMode = inPreview ? 'preview' : firebaseConfig.apiKey ? 'firebase' : 'local';
+
+const listeners = new Set();
+let current = emptyState();
 
 function emptyState() {
   return { topic: CONFIG.defaultTopic, drawings: [] };
 }
+function emit(state) {
+  current = state;
+  listeners.forEach((fn) => fn(state));
+}
 
-/* ---------- 상태를 바꾸는 규칙 (두 방법이 함께 씀) ---------- */
+/** 상태를 바꾸는 규칙 (로컬·미리보기 모드에서 사용) */
 export function applyOp(state, op, arg) {
   if (op === 'setTopic') state.topic = arg;
   if (op === 'addDrawing') {
@@ -39,59 +50,112 @@ export function applyOp(state, op, arg) {
   return state;
 }
 
-/* ---------- 방법 2: 미리보기 ---------- */
-let previewState = emptyState();
-if (inPreview) {
+/* ============================================================
+ * 1) Firebase Realtime Database
+ *    rooms/{방이름}/topic            : 오늘의 주제
+ *    rooms/{방이름}/drawings/{id}    : { nickname, image, createdAt, hidden }
+ * ============================================================ */
+let fb = null; // Firebase 함수와 방 위치를 담아 둠 (불러온 뒤)
+
+async function startFirebase() {
+  // 로컬 모드에서는 Firebase 코드를 내려받지 않도록, 필요할 때만 불러옵니다.
+  const { initializeApp } = await import('firebase/app');
+  const db = await import('firebase/database');
+  const app = initializeApp(firebaseConfig);
+  const database = db.getDatabase(app);
+
+  // 개발용: .env.local 에 VITE_FIREBASE_EMULATOR=127.0.0.1:9000 이 있으면 에뮬레이터에 연결
+  const emu = import.meta.env.VITE_FIREBASE_EMULATOR;
+  if (emu) {
+    const [host, port] = emu.split(':');
+    db.connectDatabaseEmulator(database, host, Number(port));
+  }
+
+  const room = db.ref(database, `rooms/${CONFIG.room}`);
+  fb = { db, room };
+
+  db.onValue(room, (snap) => {
+    const v = snap.val() || {};
+    const drawings = Object.entries(v.drawings || {})
+      .map(([id, d]) => ({ id, hidden: false, ...d }))
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    emit({ topic: v.topic || CONFIG.defaultTopic, drawings });
+  });
+}
+
+// 인터넷이 끊겼을 때 무한정 기다리지 않도록 시간 제한
+function withTimeout(promise, ms = 10000) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('시간 초과')), ms)),
+  ]);
+}
+const ready = storeMode === 'firebase' ? startFirebase() : Promise.resolve();
+
+const firebaseOps = {
+  setTopic: (topic) => fb.db.set(fb.db.child(fb.room, 'topic'), topic),
+  addDrawing: ({ nickname, image }) =>
+    fb.db.set(fb.db.push(fb.db.child(fb.room, 'drawings')), {
+      nickname,
+      image,
+      createdAt: fb.db.serverTimestamp(),
+      hidden: false,
+    }),
+  setHidden: ({ id, hidden }) => fb.db.set(fb.db.child(fb.room, `drawings/${id}/hidden`), hidden),
+  clearAll: () => fb.db.remove(fb.db.child(fb.room, 'drawings')),
+};
+
+/* ============================================================
+ * 2) 미리보기: 바깥 페이지(preview.html)가 데이터를 들고 있음
+ * ============================================================ */
+if (storeMode === 'preview') {
   window.addEventListener('message', (e) => {
-    if (e.data?.type === 'icebreak-state') {
-      previewState = e.data.state;
-      listeners.forEach((fn) => fn(previewState));
-    }
+    if (e.data?.type === 'icebreak-state') emit(e.data.state);
   });
   window.parent.postMessage({ type: 'icebreak-hello' }, '*');
 }
 
-/* ---------- 방법 1: 같은 브라우저의 탭끼리 ---------- */
-const channel = !inPreview && 'BroadcastChannel' in window ? new BroadcastChannel('icebreak') : null;
+/* ============================================================
+ * 3) 로컬: 같은 브라우저의 탭끼리
+ * ============================================================ */
+const KEY = 'icebreak-state-v1';
+const channel = storeMode === 'local' && 'BroadcastChannel' in window ? new BroadcastChannel('icebreak') : null;
 
-function read() {
-  if (inPreview) return previewState;
+function readLocal() {
   try {
     const s = JSON.parse(local.get(KEY));
     if (s && Array.isArray(s.drawings)) return s;
   } catch {}
   return emptyState();
 }
-
-function write(state) {
+function writeLocal(state) {
   // localStorage 용량(약 5MB)이 차면 오래된 그림부터 지웁니다.
-  while (!local.set(KEY, JSON.stringify(state)) && state.drawings.length) {
-    state.drawings.shift();
-  }
+  while (!local.set(KEY, JSON.stringify(state)) && state.drawings.length) state.drawings.shift();
   channel?.postMessage('changed');
-  emit();
+  emit(readLocal());
+}
+if (storeMode === 'local') {
+  current = readLocal();
+  channel?.addEventListener('message', () => emit(readLocal()));
+  window.addEventListener('storage', (e) => e.key === KEY && emit(readLocal()));
 }
 
-function emit() {
-  const s = read();
-  listeners.forEach((fn) => fn(s));
+/* ============================================================
+ * 화면에서 쓰는 함수들
+ * ============================================================ */
+async function run(op, arg) {
+  if (storeMode === 'firebase') {
+    await withTimeout(ready);
+    return withTimeout(firebaseOps[op](arg));
+  }
+  if (storeMode === 'preview') return window.parent.postMessage({ type: 'icebreak-op', op, arg }, '*');
+  writeLocal(applyOp(readLocal(), op, arg));
 }
 
-if (!inPreview) {
-  channel?.addEventListener('message', emit);
-  window.addEventListener('storage', (e) => e.key === KEY && emit());
-}
-
-function run(op, arg) {
-  if (inPreview) window.parent.postMessage({ type: 'icebreak-op', op, arg }, '*');
-  else write(applyOp(read(), op, arg));
-}
-
-/* ---------- 화면에서 쓰는 함수들 ---------- */
 /** 상태가 바뀔 때마다 fn(state) 호출. 처음 한 번은 바로 호출됩니다. */
 export function subscribe(fn) {
   listeners.add(fn);
-  fn(read());
+  fn(current);
   return () => listeners.delete(fn);
 }
 export const setTopic = (topic) => run('setTopic', topic);

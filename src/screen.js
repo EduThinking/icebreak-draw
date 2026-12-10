@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import { CONFIG } from './config.js';
 import { local, session } from './safe-storage.js';
 import { startFloating, stopFloating } from './float.js';
-import { subscribe, setTopic, setHidden, clearAll } from './store.js';
+import { subscribe, setTopic, setHidden, clearAll, storeMode } from './store.js';
 
 const $ = (s) => document.querySelector(s);
 const grid = $('#grid');
@@ -20,6 +20,21 @@ const joinUrl = `${origin}/draw.html`;
 const isPreview = new URLSearchParams(location.search).has('preview');
 $('#url').textContent = isPreview ? '미리보기에서는 왼쪽 휴대폰 화면으로 참여해요' : joinUrl.replace(/^https?:\/\//, '');
 QRCode.toCanvas($('#qr'), joinUrl, { width: 360, margin: 1, color: { dark: '#2b2140' } });
+
+/* ---------- 연결 상태 안내 ---------- */
+const badge = $('#modeBadge');
+function showBadge(text, kind = '') {
+  badge.textContent = text;
+  badge.className = `mode-badge ${kind}`;
+}
+if (storeMode === 'local') showBadge('⚠️ 로컬 모드: Firebase 설정 전이라 같은 브라우저 안에서만 전달돼요', 'warn');
+// 강사 버튼 동작이 실패하면 알려 주기
+function report(promise) {
+  Promise.resolve(promise).catch((err) => {
+    console.error(err);
+    showBadge('❌ 저장에 실패했어요. 인터넷 연결과 Firebase 설정을 확인해 주세요', 'error');
+  });
+}
 
 /* ---------- 화면 그리기 ---------- */
 subscribe((state) => {
@@ -70,7 +85,7 @@ function makeCard(d) {
   el.append(img, name);
   el.addEventListener('click', () => {
     if (document.body.classList.contains('hide-mode')) {
-      setHidden(d.id, !el.classList.contains('is-hidden'));
+      report(setHidden(d.id, !el.classList.contains('is-hidden')));
     } else {
       openViewer(d);
     }
@@ -158,7 +173,7 @@ $('#btnTopic').onclick = async () => {
     value: $('#topic').textContent,
     check: (v) => v.length > 0,
   });
-  if (topic) setTopic(topic);
+  if (topic) report(setTopic(topic));
 };
 
 /* ---------- 배치 방식: 둥둥 떠다니기 / 격자 ---------- */
@@ -186,5 +201,5 @@ $('#btnReset').onclick = async () => {
     input: false,
     okText: '모두 지우기',
   });
-  if (ok) clearAll();
+  if (ok) report(clearAll());
 };

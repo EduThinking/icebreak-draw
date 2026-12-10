@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": true,
+        "topic": {
+          ".write": true,
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        },
+        "drawings": {
+          ".write": true,
+          "$id": {
+            ".validate": "newData.hasChildren(['nickname', 'image', 'createdAt'])",
+            "nickname": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+            "image": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg') && newData.val().length < 400000" },
+            "createdAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "hidden": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

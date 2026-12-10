@@ -125,3 +125,12 @@ body.float .card:hover { z-index: 5; box-shadow: 0 16px 40px rgba(43,33,64,.25);
 body.float .card .name { font-size: max(20px, calc(var(--w, 260px) * 0.13)); margin-top: 8px; }
 body.float .card.new { z-index: 4; }
 body.float .empty { position: absolute; inset: 0; display: grid; place-content: center; padding: 0; }
+
+/* 연결 상태 안내 */
+.mode-badge {
+  position: fixed; left: 24px; bottom: 24px; z-index: 20;
+  background: #fff; color: var(--ink); font-size: 16px; font-weight: 700;
+  padding: 10px 16px; border-radius: 999px; box-shadow: var(--shadow);
+}
+.mode-badge.warn { background: #fff3c4; }
+.mode-badge.error { background: #ffe1dc; color: #b91c1c; }
