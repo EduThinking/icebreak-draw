@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff8ec" />
+  <title>그림 그리기 🎨</title>
+</head>
+<body>
+  <!-- 1단계: 닉네임 입력 -->
+  <section id="join" class="join">
+    <div class="join-emoji">🎨</div>
+    <h1>그림으로 인사해요!</h1>
+    <p class="join-topic">오늘의 주제<br /><strong data-topic></strong></p>
+    <form id="joinForm">
+      <input id="nickname" maxlength="12" placeholder="닉네임을 입력하세요" autocomplete="off" required />
+      <button class="btn" type="button" id="joinBtn">입장하기</button>
+    </form>
+  </section>
+
+  <!-- 2단계: 그림판 -->
+  <section id="board" class="board hidden">
+    <header class="topbar">
+      <div class="topic-label">오늘의 주제</div>
+      <div class="topic" data-topic></div>
+      <button id="whoami" class="whoami" title="닉네임 바꾸기"></button>
+    </header>
+
+    <div class="canvas-wrap">
+      <canvas id="canvas"></canvas>
+      <div id="hint" class="hint">손가락으로 내 얼굴을 그려 보세요 ✍️</div>
+    </div>
+
+    <footer class="tools">
+      <div class="row colors" id="colors"></div>
+      <div class="row">
+        <div class="sizes" id="sizes"></div>
+        <button class="tool" id="eraser" title="지우개">🧽<span>지우개</span></button>
+        <button class="tool" id="clear" title="전체 지우기">🗑️<span>전체</span></button>
+      </div>
+      <button class="send-zone" id="send" aria-label="위로 쓸어 올려 보내기">
+        <span class="send-arrow">⬆</span>
+        <span class="send-label">위로 쓸어 올려 보내기 🚀</span>
+      </button>
+    </footer>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="/src/draw.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+@import url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+
+:root {
+  --bg: #fff8ec;
+  --ink: #2b2140;
+  --muted: #7a6f8f;
+  --primary: #ff6b4a;
+  --primary-dark: #e8502e;
+  --yellow: #ffd23f;
+  --mint: #3ddc97;
+  --sky: #4cc9f0;
+  --purple: #8b5cf6;
+  --card: #ffffff;
+  --radius: 20px;
+  --shadow: 0 6px 0 rgba(43, 33, 64, 0.08), 0 12px 30px rgba(43, 33, 64, 0.08);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+input { font: inherit; }
+.hidden { display: none !important; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+  padding: .7em 1.3em; border-radius: 999px; font-weight: 700;
+  background: var(--primary); color: #fff;
+  box-shadow: 0 4px 0 var(--primary-dark);
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--primary-dark); }
+.btn.ghost { background: #fff; color: var(--ink); box-shadow: 0 4px 0 #e5dccb; }
+.btn.ghost:active { box-shadow: 0 1px 0 #e5dccb; }
+.btn.danger { background: #ef4444; box-shadow: 0 4px 0 #b91c1c; }
+
+/* 모달 */
+.modal {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(43, 33, 64, .55);
+  animation: fade .2s ease;
+}
+.modal-box {
+  background: #fff; border-radius: 28px; padding: 32px;
+  width: min(520px, 100%); box-shadow: var(--shadow);
+  animation: pop .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.modal-box h3 { margin: 0 0 16px; font-size: 1.5em; }
+.modal-box input {
+  width: 100%; padding: .8em 1em; border-radius: 14px;
+  border: 3px solid #eee3d0; outline: none; font-size: 1.1em;
+}
+.modal-box input:focus { border-color: var(--primary); }
+.modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.shake { animation: shake .3s; }

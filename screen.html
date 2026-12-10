@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>강의실 화면 🖼️</title>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-text">
+      <div class="label">오늘의 주제</div>
+      <h1 id="topic"></h1>
+      <div class="count"><span>🖼️ 도착한 그림</span><b id="count">0</b><span>장</span></div>
+    </div>
+    <div class="join-box">
+      <canvas id="qr"></canvas>
+      <div class="join-text">
+        <div class="join-title">📱 휴대폰으로 참여하기</div>
+        <div class="url" id="url"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty">
+      <div class="empty-emoji">✏️</div>
+      QR 코드를 찍고 내 얼굴을 그려서 보내 주세요!
+    </div>
+  </main>
+
+  <!-- 강사용 -->
+  <div class="admin">
+    <div id="adminBar" class="admin-bar hidden">
+      <button class="btn" id="btnTopic">✏️ 주제 바꾸기</button>
+      <button class="btn ghost" id="btnLayout">🔲 격자로 보기</button>
+      <button class="btn ghost" id="btnHideMode">🙈 그림 숨기기</button>
+      <button class="btn danger" id="btnReset">🧹 전체 초기화</button>
+      <button class="btn ghost" id="btnLock" title="강사 메뉴 닫기">🔒</button>
+    </div>
+    <button id="btnAdmin" class="admin-toggle" title="강사 메뉴">⚙️</button>
+  </div>
+
+  <!-- 크게 보기 -->
+  <div id="viewer" class="viewer hidden">
+    <figure>
+      <img id="viewerImg" alt="" />
+      <figcaption id="viewerName"></figcaption>
+    </figure>
+    <div class="viewer-hint">아무 곳이나 누르면 닫혀요</div>
+  </div>
+
+  <!-- 공용 입력 모달 -->
+  <div id="modal" class="modal hidden">
+    <form class="modal-box" id="modalForm">
+      <h3 id="modalTitle"></h3>
+      <p id="modalDesc" class="modal-desc"></p>
+      <input id="modalInput" autocomplete="off" />
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="modalCancel">취소</button>
+        <button type="button" class="btn" id="modalOk">확인</button>
+      </div>
+    </form>
+  </div>
+
+  <script type="module" src="/src/screen.js"></script>
+</body>
+</html>

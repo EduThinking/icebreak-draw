@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>그림 공유 아이스브레이킹 미리보기</title>
+  <meta name="claude:search" content="휴대폰 그림판과 강의실 프로젝터 화면을 한 페이지에 나란히 띄운 아이스브레이킹 웹앱 미리보기입니다. 왼쪽 휴대폰에서 얼굴을 그리고 위로 쓸어 올리면 오른쪽 강의실 화면으로 그림 카드가 날아가 둥둥 떠다닙니다. 밝은 노랑과 주황 톤의 실시간 그림 공유, 패들렛 같은 모아 보기 화면입니다." />
+</head>
+<body class="preview">
+  <header class="pv-head">
+    <h1>🎨 그림 공유 아이스브레이킹 · 미리보기</h1>
+    <p>왼쪽 휴대폰에서 닉네임을 넣고 얼굴을 그린 뒤, 아래 주황 손잡이를 <b>위로 쓸어 올려</b> 보세요.</p>
+    <nav class="pv-tabs" role="tablist">
+      <button class="on" data-view="both">나란히 보기</button>
+      <button data-view="phone">📱 참여자</button>
+      <button data-view="screen">🖥️ 강의실</button>
+    </nav>
+  </header>
+  <main class="pv-stage" data-view="both">
+    <section class="pv-phone">
+      <div class="phone-frame"><iframe id="fDraw" src="draw.html?preview" title="참여자 화면"></iframe></div>
+    </section>
+    <section class="pv-screen">
+      <div class="screen-frame"><div class="screen-scale" id="scaleBox"><iframe id="fScreen" src="screen.html?preview" title="강의실 화면"></iframe></div></div>
+      <p class="pv-note">강사 메뉴: 오른쪽 아래 ⚙️ → 비밀번호 1234 · 미리보기 안의 그림은 새로고침하면 사라져요</p>
+    </section>
+  </main>
+  <script type="module" src="/src/preview.js"></script>
+</body>
+</html>

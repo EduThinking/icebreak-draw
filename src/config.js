@@ -1,0 +1,5 @@
+// ✏️ 강의 전에 바꿔 쓰는 설정
+export const CONFIG = {
+  defaultTopic: '나를 소개합니다',
+  adminPassword: '1234', // 강사용 버튼을 여는 비밀번호
+};
