@@ -11,11 +11,11 @@
  *    데이터 보호는 database.rules.json 의 보안 규칙이 담당합니다.
  */
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  databaseURL: '', // 예: https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyAYXLsKkTlCrDeY-LbkfAsEcUjotyhIVhk',
+  authDomain: 'gen-lang-client-0318246813.firebaseapp.com',
+  databaseURL: 'https://gen-lang-client-0318246813-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'gen-lang-client-0318246813',
+  storageBucket: 'gen-lang-client-0318246813.firebasestorage.app',
+  messagingSenderId: '1065575931349',
+  appId: '1:1065575931349:web:3fa82473b2dab725d1315c',
 };
