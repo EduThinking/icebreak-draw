@@ -5,6 +5,13 @@ Vite + 순수 JavaScript로 만들었고, Firebase Realtime Database로 실시�
 
 ![미리보기 화면: 왼쪽은 참여자 그림판, 오른쪽은 강의실 화면](docs/preview.png)
 
+## 바로 쓰기
+
+- 🖥️ 강의실 화면: https://icebreak-draw.vercel.app/screen.html
+- 📱 참여자 화면: https://icebreak-draw.vercel.app/draw.html (강의실 화면의 QR로 들어옵니다)
+
+main 브랜치에 올리면 Vercel이 자동으로 다시 배포합니다.
+
 ## 화면 구성
 
 | 페이지 | 용도 |
