@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import { CONFIG } from './config.js';
 import { local, session } from './safe-storage.js';
 import { startFloating, stopFloating } from './float.js';
+import { saveAlbum } from './album.js';
 import { subscribe, setTopic, setHidden, clearAll, storeMode } from './store.js';
 
 const $ = (s) => document.querySelector(s);
@@ -25,7 +26,8 @@ function showBadge(text, kind = '') {
   badge.textContent = text;
   badge.className = `mode-badge ${kind}`;
 }
-if (storeMode === 'local') showBadge('⚠️ 로컬 모드: Firebase 설정 전이라 같은 브라우저 안에서만 전달돼요', 'warn');
+const LOCAL_MSG = '⚠️ 로컬 모드: Firebase 설정 전이라 같은 브라우저 안에서만 전달돼요';
+if (storeMode === 'local') showBadge(LOCAL_MSG, 'warn');
 // 강사 버튼 동작이 실패하면 알려 주기
 function report(promise) {
   Promise.resolve(promise).catch((err) => {
@@ -35,7 +37,9 @@ function report(promise) {
 }
 
 /* ---------- 화면 그리기 ---------- */
+let latest = { topic: '', drawings: [] };
 subscribe((state) => {
+  latest = state;
   $('#topic').textContent = state.topic;
 
   const ids = new Set(state.drawings.map((d) => d.id));
@@ -204,6 +208,23 @@ $('#btnLayout').onclick = () =>
 $('#btnHideMode').onclick = () => {
   const on = document.body.classList.toggle('hide-mode');
   $('#btnHideMode').textContent = on ? '✅ 숨기기 끝내기' : '🙈 그림 숨기기';
+};
+
+$('#btnAlbum').onclick = async () => {
+  const btn = $('#btnAlbum');
+  btn.disabled = true;
+  btn.textContent = '⏳ 만드는 중…';
+  try {
+    const { pages, count } = await saveAlbum(latest);
+    showBadge(`📸 그림 ${count}장을 A4 ${pages}쪽 PDF로 저장했어요`);
+  } catch (err) {
+    console.error(err);
+    showBadge(`❌ ${err.message || '저장하지 못했어요'}`, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📸 모음 저장';
+    setTimeout(() => (storeMode === 'local' ? showBadge(LOCAL_MSG, 'warn') : badge.classList.add('hidden')), 4000);
+  }
 };
 
 $('#btnReset').onclick = async () => {
