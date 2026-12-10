@@ -65,7 +65,7 @@ npm run dev
 ```js
 export const CONFIG = {
   defaultTopic: '나를 소개합니다', // 기본 주제
-  adminPassword: '1234',           // 강사 메뉴 비밀번호
+  adminPassword: '7495',           // 강사 메뉴 비밀번호
 };
 ```
 

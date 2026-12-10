@@ -133,7 +133,13 @@ function ask({ title, desc = '', value = '', type = 'text', okText = '확인', i
       resolve(result);
     };
     box.onsubmit = (e) => e.preventDefault();
-    inp.onkeydown = (e) => e.key === 'Enter' && (e.preventDefault(), $('#modalOk').click());
+    // 주의: onkeydown 핸들러가 false를 돌려주면 글자 입력이 막히므로, 아무것도 돌려주지 않게 씁니다.
+    inp.onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        $('#modalOk').click();
+      }
+    };
     $('#modalOk').onclick = () => {
       const v = input ? inp.value.trim() : true;
       if (check && !check(v)) {
