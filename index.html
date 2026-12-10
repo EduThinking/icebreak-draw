@@ -20,7 +20,12 @@
     <h1>🎨 그림 공유 아이스브레이킹</h1>
     <a href="/screen.html">🖥️ 강의실 화면 열기</a>
     <a class="alt" href="/draw.html">📱 참여자 화면 열기</a>
-    <p>지금은 같은 브라우저의 탭끼리만 그림이 전달돼요 (Firebase 연결 전)</p>
+    <p id="localNote" hidden>지금은 같은 브라우저의 탭끼리만 그림이 전달돼요 (Firebase 연결 전)</p>
   </div>
+  <script type="module">
+    // Firebase 설정값이 비어 있을 때만 안내 문구를 보여 줍니다.
+    import { firebaseConfig } from '/src/firebase-config.js';
+    document.querySelector('#localNote').hidden = !!firebaseConfig.apiKey;
+  </script>
 </body>
 </html>
