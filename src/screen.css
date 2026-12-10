@@ -132,3 +132,15 @@ body.float .empty { position: absolute; inset: 0; display: grid; place-content: 
 }
 .mode-badge.warn { background: #fff3c4; }
 .mode-badge.error { background: #ffe1dc; color: #b91c1c; }
+
+/* 그림 아래 한두 줄 글 */
+.card .message {
+  margin-top: 10px; text-align: center; font-size: 21px; font-weight: 600; line-height: 1.3;
+  color: var(--ink); white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card .message + .name { margin-top: 6px; }
+body.float .card .message { font-size: max(14px, calc(var(--w, 260px) * 0.075)); margin-top: 6px; }
+.viewer-msg { color: #fff; font-size: 40px; font-weight: 800; margin: 16px 0 0; white-space: pre-line; max-width: 90vw; }
+.viewer-msg:empty { display: none; }
+.viewer figcaption { margin-top: 8px; }

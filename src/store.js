@@ -2,7 +2,7 @@
  * 데이터 저장소
  * ------------------------------------------------------------
  * 화면 코드(draw.js, screen.js)는 아래 다섯 함수만 사용합니다.
- *   subscribe(fn), setTopic(topic), addDrawing({nickname, image}), setHidden(id, hidden), clearAll()
+ *   subscribe(fn), setTopic(topic), addDrawing({nickname, image, message}), setHidden(id, hidden), clearAll()
  *
  * 실제로 데이터를 주고받는 방법은 상황에 따라 자동으로 고릅니다.
  *   'firebase' : src/firebase-config.js 에 설정값이 있으면 Firebase Realtime Database 사용
@@ -38,6 +38,7 @@ export function applyOp(state, op, arg) {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       nickname: arg.nickname,
       image: arg.image, // JPEG data URL
+      ...(arg.message ? { message: arg.message } : {}), // 그림 아래 한두 줄 글 (선택)
       createdAt: Date.now(),
       hidden: false,
     });
@@ -94,10 +95,11 @@ const ready = storeMode === 'firebase' ? startFirebase() : Promise.resolve();
 
 const firebaseOps = {
   setTopic: (topic) => fb.db.set(fb.db.child(fb.room, 'topic'), topic),
-  addDrawing: ({ nickname, image }) =>
+  addDrawing: ({ nickname, image, message }) =>
     fb.db.set(fb.db.push(fb.db.child(fb.room, 'drawings')), {
       nickname,
       image,
+      ...(message ? { message } : {}),
       createdAt: fb.db.serverTimestamp(),
       hidden: false,
     }),
@@ -159,6 +161,6 @@ export function subscribe(fn) {
   return () => listeners.delete(fn);
 }
 export const setTopic = (topic) => run('setTopic', topic);
-export const addDrawing = ({ nickname, image }) => run('addDrawing', { nickname, image });
+export const addDrawing = ({ nickname, image, message = '' }) => run('addDrawing', { nickname, image, message });
 export const setHidden = (id, hidden) => run('setHidden', { id, hidden });
 export const clearAll = () => run('clearAll');

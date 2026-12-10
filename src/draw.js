@@ -93,6 +93,44 @@ $('#clear').onclick = () => {
   clearCanvas();
 };
 
+/* ---------- 글쓰기: 그림 아래 한두 줄 ---------- */
+const MAX_TEXT = 40;
+const textBar = $('#textBar');
+const textInput = $('#textInput');
+const caption = $('#caption');
+function getText() {
+  // 줄바꿈은 최대 한 번(두 줄)까지만
+  return textInput.value.replace(/\n{2,}/g, '\n').split('\n').slice(0, 2).join('\n').trim().slice(0, MAX_TEXT);
+}
+function updateCaption() {
+  const t = getText();
+  caption.textContent = t;
+  caption.classList.toggle('hidden', !t);
+  $('#textBtn').classList.toggle('on', !textBar.classList.contains('hidden') || !!t);
+  if (t) $('#hint').style.opacity = 0;
+  else if (!dirty) $('#hint').style.opacity = 1;
+}
+$('#textBtn').onclick = () => {
+  const open = textBar.classList.toggle('hidden') === false;
+  if (open) textInput.focus();
+  updateCaption();
+};
+textInput.addEventListener('input', updateCaption);
+textInput.addEventListener('keydown', (e) => {
+  // 세 번째 줄은 만들지 않음
+  if (e.key === 'Enter' && textInput.value.split('\n').length >= 2) e.preventDefault();
+});
+$('#textDone').onclick = () => {
+  textBar.classList.add('hidden');
+  textInput.blur();
+  updateCaption();
+};
+function clearText() {
+  textInput.value = '';
+  textBar.classList.add('hidden');
+  updateCaption();
+}
+
 /* ---------- 캔버스 ---------- */
 function clearCanvas() {
   ctx.save();
@@ -224,7 +262,8 @@ function snapBack() {
 }
 
 async function send() {
-  if (!dirty) {
+  const message = getText();
+  if (!dirty && !message) {
     snapBack();
     paper.classList.add('no-way');
     return toast('먼저 얼굴을 그려 주세요 🙂', true);
@@ -232,7 +271,7 @@ async function send() {
   busy = true;
   sendZone.classList.add('busy');
   try {
-    await addDrawing({ nickname, image: exportImage() });
+    await addDrawing({ nickname, image: exportImage(), message });
   } catch (err) {
     console.error(err);
     busy = false;
@@ -247,6 +286,7 @@ async function send() {
   await wait(450);
   // 2) 새 종이가 아래에서 올라옴
   clearCanvas();
+  clearText();
   paper.className = 'canvas-wrap';
   paper.style.transform = 'translateY(60px) scale(.95)';
   paper.style.opacity = 0;

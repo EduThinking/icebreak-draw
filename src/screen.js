@@ -80,7 +80,14 @@ function makeCard(d) {
   const name = document.createElement('div');
   name.className = 'name';
   name.textContent = d.nickname;
-  el.append(img, name);
+  el.append(img);
+  if (d.message) {
+    const msg = document.createElement('div');
+    msg.className = 'message';
+    msg.textContent = d.message;
+    el.append(msg);
+  }
+  el.append(name);
   el.addEventListener('click', () => {
     if (document.body.classList.contains('hide-mode')) {
       report(setHidden(d.id, !el.classList.contains('is-hidden')));
@@ -95,6 +102,7 @@ function makeCard(d) {
 function openViewer(d) {
   $('#viewerImg').src = d.image;
   $('#viewerName').textContent = d.nickname;
+  $('#viewerMsg').textContent = d.message || '';
   $('#viewer').classList.remove('hidden');
 }
 $('#viewer').addEventListener('click', () => $('#viewer').classList.add('hidden'));

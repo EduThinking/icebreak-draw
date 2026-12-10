@@ -29,13 +29,19 @@
     <div class="canvas-wrap">
       <canvas id="canvas"></canvas>
       <div id="hint" class="hint">손가락으로 내 얼굴을 그려 보세요 ✍️</div>
+      <div id="caption" class="caption hidden"></div>
     </div>
 
     <footer class="tools">
+      <div id="textBar" class="text-bar hidden">
+        <textarea id="textInput" maxlength="40" rows="2" placeholder="한두 줄로 나를 소개해 보세요 (40자까지)"></textarea>
+        <button class="btn" type="button" id="textDone">완료</button>
+      </div>
       <div class="row colors" id="colors"></div>
       <div class="row">
         <div class="sizes" id="sizes"></div>
         <button class="tool" id="eraser" title="지우개">🧽<span>지우개</span></button>
+        <button class="tool" id="textBtn" title="글쓰기">💬<span>글쓰기</span></button>
         <button class="tool" id="clear" title="전체 지우기">🗑️<span>전체</span></button>
       </div>
       <button class="send-zone" id="send" aria-label="위로 쓸어 올려 보내기">
