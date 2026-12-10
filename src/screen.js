@@ -17,8 +17,6 @@ let lastCount = -1;
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 const origin = isLocal ? __LAN_ORIGIN__ : location.origin;
 const joinUrl = `${origin}/draw.html`;
-const isPreview = new URLSearchParams(location.search).has('preview');
-$('#url').textContent = isPreview ? '미리보기에서는 왼쪽 휴대폰 화면으로 참여해요' : joinUrl.replace(/^https?:\/\//, '');
 QRCode.toCanvas($('#qr'), joinUrl, { width: 360, margin: 1, color: { dark: '#2b2140' } });
 
 /* ---------- 연결 상태 안내 ---------- */

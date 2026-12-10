@@ -7,30 +7,28 @@ body {
   background-attachment: fixed;
 }
 
-/* 상단 */
+/* 상단: 주제와 그림 개수는 왼쪽 한 줄, QR은 맨 오른쪽 */
 .hero {
-  display: flex; align-items: center; gap: 40px;
-  padding: 32px 48px; margin: 24px 32px 0;
-  background: var(--yellow); border-radius: 36px; box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 32px;
+  padding: 12px 14px 12px 36px; margin: 14px 24px 0;
+  background: var(--yellow); border-radius: 28px; box-shadow: var(--shadow);
 }
 .hero-text { flex: 1; min-width: 0; }
-.label { font-size: 26px; font-weight: 800; color: rgba(43,33,64,.6); letter-spacing: .05em; }
-.hero h1 { font-size: clamp(48px, 5vw, 88px); line-height: 1.15; margin: 6px 0 14px; font-weight: 900; word-break: keep-all; }
+.label { font-size: 20px; font-weight: 800; color: rgba(43,33,64,.6); letter-spacing: .05em; }
+.title-row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 2px; }
+.hero h1 { font-size: clamp(40px, 4.2vw, 72px); line-height: 1.1; margin: 0; font-weight: 900; word-break: keep-all; }
 .count {
-  display: inline-flex; align-items: baseline; gap: 10px;
-  background: #fff; padding: 8px 24px; border-radius: 999px; font-size: 28px; font-weight: 700;
+  display: inline-flex; align-items: baseline; gap: 8px; flex: none;
+  background: #fff; padding: 4px 20px; border-radius: 999px; font-size: 24px; font-weight: 700;
 }
-.count b { font-size: 44px; color: var(--primary); font-variant-numeric: tabular-nums; }
+.count b { font-size: 38px; color: var(--primary); font-variant-numeric: tabular-nums; }
 .count b.bump { animation: pop .4s cubic-bezier(.34,1.56,.64,1); display: inline-block; }
 
-.join-box {
-  display: flex; align-items: center; gap: 20px;
-  background: #fff; padding: 18px; border-radius: 28px;
+/* 멀리서도 찍히도록 흰 여백을 둔 QR */
+#qr {
+  width: 150px !important; height: 150px !important; flex: none;
+  background: #fff; padding: 10px; border-radius: 18px;
 }
-#qr { width: 180px !important; height: 180px !important; border-radius: 12px; }
-.join-text { max-width: 300px; }
-.join-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
-.url { font-size: 22px; font-weight: 700; color: var(--purple); word-break: break-all; }
 
 /* 그림 격자 */
 main { padding: 32px; }
